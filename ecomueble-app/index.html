@@ -1,0 +1,362 @@
+<!DOCTYPE html>
+<html lang="es"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>EcoMueble · App</title>
+<style>
+@font-face{font-family:DM;font-weight:400;src:url(fonts/dm-sans-latin-400-normal.woff2) format("woff2")}
+@font-face{font-family:DM;font-weight:500;src:url(fonts/dm-sans-latin-500-normal.woff2) format("woff2")}
+@font-face{font-family:DM;font-weight:600;src:url(fonts/dm-sans-latin-600-normal.woff2) format("woff2")}
+@font-face{font-family:DM;font-weight:700;src:url(fonts/dm-sans-latin-700-normal.woff2) format("woff2")}
+:root{--f9:#183A2A;--f7:#2D5A3F;--m5:#5E8B5A;--m1:#E6EEE1;--bg:#F5F1EA;--card:#FFFFFF;--oak:#D8C3A0;--clay:#B5623A;--ink:#17201A;--mut:#5E6A61;--line:#E4DDD0;--star:#D89A2B}
+*{box-sizing:border-box;margin:0;padding:0}
+html,body{height:100%;background:var(--bg)}
+body{font-family:DM,system-ui,sans-serif;color:var(--ink);font-size:15px;line-height:1.4;-webkit-font-smoothing:antialiased;overflow:hidden}
+button{font:inherit;color:inherit;background:none;border:0;cursor:pointer}
+.app{position:relative;width:100%;max-width:430px;height:100%;margin:0 auto;overflow:hidden;background:var(--bg)}
+.sb{position:absolute;top:0;left:0;right:0;height:44px;display:flex;align-items:center;justify-content:space-between;padding:0 26px 0 30px;font-size:14.5px;font-weight:600;z-index:30;pointer-events:none}
+.sb.light{color:#fff}
+.sb i{display:flex;gap:5px;align-items:center}
+.scr{position:absolute;inset:0;display:none;flex-direction:column;background:var(--bg)}
+.scr.on{display:flex;animation:in .32s cubic-bezier(.2,.8,.2,1)}
+@keyframes in{from{opacity:0;transform:translateX(14px)}to{opacity:1;transform:none}}
+.body{flex:1;overflow-y:auto;padding:0 20px 24px;scrollbar-width:none}.body::-webkit-scrollbar{display:none}
+.top{padding:54px 20px 10px;display:flex;align-items:center;gap:12px}
+.top h1{font-size:17px;font-weight:600;flex:1;text-align:center;margin-right:40px}
+.back{width:40px;height:40px;border-radius:50%;background:var(--card);display:grid;place-items:center;box-shadow:0 1px 0 var(--line)}
+.ttl{font-size:26px;font-weight:700;letter-spacing:-.025em;line-height:1.12}
+.sub{color:var(--mut);font-size:14.5px;margin-top:6px}
+.lab{font-size:12px;font-weight:600;letter-spacing:.08em;text-transform:uppercase;color:var(--mut);margin:24px 0 10px}
+.btn{display:flex;align-items:center;justify-content:center;gap:8px;height:52px;border-radius:14px;background:var(--f9);color:#fff;font-weight:600;font-size:15.5px;width:100%}
+.btn.sec{background:var(--card);color:var(--f9);box-shadow:inset 0 0 0 1.5px var(--f9)}
+.btn.ghost{background:transparent;color:var(--f9);height:44px}
+.foot{padding:12px 20px 30px;background:linear-gradient(rgba(245,241,234,0),var(--bg) 30%)}
+.card{background:var(--card);border-radius:18px;box-shadow:0 1px 0 var(--line),0 6px 20px rgba(24,58,42,.05)}
+.chip{display:inline-flex;align-items:center;gap:6px;height:36px;padding:0 14px;border-radius:99px;background:var(--card);box-shadow:inset 0 0 0 1px var(--line);font-size:14px;font-weight:500;white-space:nowrap}
+.chip.on{background:var(--f9);color:#fff;box-shadow:none}
+.tag{display:inline-block;font-size:12px;font-weight:500;padding:3px 9px;border-radius:99px;background:var(--m1);color:var(--f7)}
+.ic{width:20px;height:20px;flex:none}
+/* nav */
+.nav{display:flex;justify-content:space-around;padding:8px 10px 26px;background:var(--card);box-shadow:0 -1px 0 var(--line)}
+.nav button{display:flex;flex-direction:column;align-items:center;gap:3px;font-size:11px;font-weight:500;color:var(--mut);width:68px}
+.nav button.on{color:var(--f9)}
+.nav .dot{position:relative}.nav .dot::after{content:"";position:absolute;top:-1px;right:-3px;width:8px;height:8px;border-radius:50%;background:var(--clay);box-shadow:0 0 0 2px #fff}
+/* welcome */
+#inicio{background:var(--f9);color:#fff}
+.wl-art{flex:1;position:relative;overflow:hidden}
+.wl-art svg{position:absolute;left:50%;top:52%;transform:translate(-50%,-50%);width:430px}
+.wl-txt{padding:0 26px}
+.wl-txt h2{font-size:34px;line-height:1.06;letter-spacing:-.03em;font-weight:700}
+.wl-txt h2 em{font-style:normal;color:#BFD6A8}
+.wl-txt p{color:#C9D5CC;margin-top:12px;font-size:15.5px}
+#inicio .foot{background:none;display:grid;gap:10px;padding-top:26px}
+#inicio .btn{background:#F5F1EA;color:var(--f9)}
+#inicio .btn.sec{background:transparent;color:#fff;box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.4)}
+.logo{display:flex;align-items:center;gap:9px;font-weight:700;font-size:19px;letter-spacing:-.02em}
+/* pref */
+.prog{display:flex;gap:6px;padding:0 20px}.prog i{flex:1;height:4px;border-radius:4px;background:var(--line)}.prog i.on{background:var(--f9)}
+.mats{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.mat{position:relative;text-align:left;padding:12px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);display:flex;flex-direction:column;gap:10px;transition:box-shadow .2s}
+.mat .sw{height:58px;border-radius:10px}
+.mat b{font-weight:600;font-size:14.5px}
+.mat .ck{position:absolute;top:18px;right:18px;width:22px;height:22px;border-radius:50%;background:rgba(255,255,255,.9);display:grid;place-items:center;opacity:0;transform:scale(.6);transition:.2s}
+.mat.on{box-shadow:inset 0 0 0 2px var(--f9)}.mat.on .ck{opacity:1;transform:none}
+.seg{display:grid;grid-template-columns:repeat(3,1fr);background:var(--card);border-radius:14px;padding:4px;box-shadow:inset 0 0 0 1px var(--line)}
+.seg button{height:42px;border-radius:10px;font-weight:600;font-size:14.5px;color:var(--mut)}
+.seg button.on{background:var(--f9);color:#fff}
+.rng{margin-top:6px}.rng .tr{position:relative;height:6px;border-radius:6px;background:var(--line);margin:16px 6px 8px}
+.rng .fl{position:absolute;left:0;width:40%;height:100%;border-radius:6px;background:var(--f9)}
+.rng .kn{position:absolute;left:40%;top:50%;width:26px;height:26px;margin:-13px 0 0 -13px;border-radius:50%;background:#fff;box-shadow:0 2px 8px rgba(0,0,0,.18),inset 0 0 0 6px var(--f9)}
+.rng .lb{display:flex;justify-content:space-between;font-size:12.5px;color:var(--mut)}
+.wraps{display:flex;flex-wrap:wrap;gap:8px}
+/* explore */
+.srch{display:flex;align-items:center;gap:10px;height:48px;border-radius:14px;background:var(--card);padding:0 14px;color:var(--mut);box-shadow:0 1px 0 var(--line)}
+.srch span{flex:1}
+.fbtn{width:48px;height:48px;border-radius:14px;background:var(--f9);display:grid;place-items:center;flex:none}
+.hs{display:flex;gap:8px;overflow-x:auto;padding:12px 20px 4px;scrollbar-width:none}.hs::-webkit-scrollbar{display:none}
+.map{position:relative;height:250px;margin:10px 20px 0;border-radius:20px;overflow:hidden;background:#E9E4D8}
+.map svg{position:absolute;inset:0;width:100%;height:100%}
+.pin{position:absolute;transform:translate(-50%,-100%);display:flex;flex-direction:column;align-items:center}
+.pin b{background:#fff;color:var(--ink);font-size:12px;font-weight:600;padding:5px 9px;border-radius:99px;box-shadow:0 3px 10px rgba(0,0,0,.14);white-space:nowrap}
+.pin.on b{background:var(--f9);color:#fff}
+.pin i{width:2px;height:8px;background:inherit}
+.me{position:absolute;width:16px;height:16px;border-radius:50%;background:#3E7BD6;box-shadow:0 0 0 5px rgba(62,123,214,.2),0 0 0 2px #fff inset;transform:translate(-50%,-50%)}
+.list{display:grid;gap:12px;margin-top:14px}
+.prov{display:flex;gap:14px;padding:14px;text-align:left;width:100%}
+.av{width:62px;height:62px;border-radius:14px;flex:none;position:relative;overflow:hidden}
+.prov .c{flex:1;min-width:0}
+.prov .n{display:flex;justify-content:space-between;align-items:baseline;gap:8px}
+.prov b{font-weight:600;font-size:15.5px}
+.prov .d{font-size:13px;color:var(--mut);white-space:nowrap}
+.rt{display:inline-flex;align-items:center;gap:4px;font-size:13px;color:var(--mut);margin:3px 0 7px}
+.rt strong{color:var(--ink);font-weight:600}
+.tags{display:flex;gap:6px;flex-wrap:wrap}
+.hdr{display:flex;align-items:center;justify-content:space-between;padding:54px 20px 6px}
+.hdr .hi{font-size:13.5px;color:var(--mut)}.hdr .hn{font-size:21px;font-weight:700;letter-spacing:-.02em}
+.avme{width:42px;height:42px;border-radius:50%;background:var(--oak);display:grid;place-items:center;font-weight:700;color:var(--f9)}
+/* provider */
+.cover{height:230px;position:relative;flex:none}
+.cover .ov{position:absolute;inset:0;background:linear-gradient(rgba(0,0,0,.25),rgba(0,0,0,0) 40%)}
+.cover .bk{position:absolute;top:52px;left:20px}.cover .fv{position:absolute;top:52px;right:20px}
+.pcard{margin:-34px 16px 0;position:relative;padding:18px}
+.pcard h2{font-size:22px;letter-spacing:-.02em;font-weight:700}
+.ver{display:inline-flex;align-items:center;gap:5px;font-size:12.5px;color:var(--f7);font-weight:600;margin-top:2px}
+.kpis{display:grid;grid-template-columns:repeat(3,1fr);margin-top:14px;border-top:1px solid var(--line);padding-top:12px;text-align:center}
+.kpis b{display:block;font-size:17px;font-weight:700}.kpis span{font-size:12px;color:var(--mut)}
+.kpis div+div{border-left:1px solid var(--line)}
+.stock{display:grid;gap:10px}
+.st{display:flex;align-items:center;gap:12px;padding:12px}
+.st .sw{width:48px;height:48px;border-radius:10px;flex:none}
+.st .c{flex:1}.st b{font-weight:600}.st small{display:block;color:var(--mut);font-size:12.5px}
+.st .p{text-align:right;font-weight:700}.st .p small{font-weight:400}
+.rev{padding:14px}.rev .h{display:flex;justify-content:space-between;font-size:13px;color:var(--mut)}.rev .h b{color:var(--ink);font-weight:600}
+.rev p{font-size:14px;margin-top:6px;color:#333C35}
+.stars{color:var(--star);letter-spacing:1px;font-size:13px}
+.duo{display:grid;grid-template-columns:auto 1fr;gap:10px}
+.duo .btn.sec{width:52px;padding:0}
+/* chat */
+.chead{display:flex;align-items:center;gap:12px;padding:52px 16px 12px;background:var(--card);box-shadow:0 1px 0 var(--line)}
+.chead .av{width:42px;height:42px;border-radius:50%}
+.chead b{font-weight:600}.chead small{display:block;font-size:12.5px;color:var(--m5)}
+.msgs{flex:1;overflow-y:auto;padding:16px;display:flex;flex-direction:column;gap:8px;scrollbar-width:none}
+.day{align-self:center;font-size:12px;color:var(--mut);background:#ECE6DA;padding:3px 10px;border-radius:99px;margin:4px 0}
+.m{max-width:78%;padding:10px 13px;border-radius:16px;font-size:14.5px;line-height:1.38}
+.m.in{background:var(--card);align-self:flex-start;border-bottom-left-radius:5px;box-shadow:0 1px 0 var(--line)}
+.m.out{background:var(--f9);color:#fff;align-self:flex-end;border-bottom-right-radius:5px}
+.m time{display:block;font-size:11px;opacity:.6;margin-top:3px;text-align:right}
+.quote{align-self:flex-start;width:82%;padding:14px;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--f9)}
+.quote .qh{display:flex;justify-content:space-between;font-size:12px;font-weight:600;color:var(--f7);text-transform:uppercase;letter-spacing:.06em}
+.quote ul{list-style:none;margin:10px 0;display:grid;gap:6px;font-size:14px}
+.quote li{display:flex;justify-content:space-between}
+.quote .tot{display:flex;justify-content:space-between;border-top:1px solid var(--line);padding-top:10px;font-weight:700;font-size:16px}
+.quote .btn{height:44px;margin-top:12px;font-size:14.5px}
+.comp{display:flex;align-items:center;gap:10px;padding:10px 14px 30px;background:var(--card);box-shadow:0 -1px 0 var(--line)}
+.comp span{flex:1;height:44px;border-radius:22px;background:var(--bg);display:flex;align-items:center;padding:0 16px;color:var(--mut);font-size:14.5px}
+.comp .send{width:44px;height:44px;border-radius:50%;background:var(--f9);display:grid;place-items:center}
+/* pago */
+.steps{display:flex;align-items:center;gap:8px;padding:2px 20px 0;font-size:12.5px;color:var(--mut);font-weight:500}
+.steps b{display:inline-flex;align-items:center;gap:6px;color:var(--ink)}
+.steps em{font-style:normal;width:20px;height:20px;border-radius:50%;display:inline-grid;place-items:center;font-size:11px;background:var(--line);color:var(--mut)}
+.steps b em{background:var(--f9);color:#fff}.steps .ok em{background:var(--m5);color:#fff}
+.steps hr{flex:1;border:0;height:1px;background:var(--line)}
+.sum{padding:16px}.sum .r{display:flex;justify-content:space-between;font-size:14.5px;padding:5px 0;color:#333C35}
+.sum .r.t{border-top:1px solid var(--line);margin-top:8px;padding-top:12px;font-weight:700;font-size:18px;color:var(--ink)}
+.opt{display:flex;align-items:center;gap:14px;padding:16px;width:100%;text-align:left;border-radius:16px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line)}
+.opt.on{box-shadow:inset 0 0 0 2px var(--f9)}
+.opt .c{flex:1}.opt b{font-weight:600}.opt small{display:block;font-size:12.5px;color:var(--mut)}
+.rad{width:22px;height:22px;border-radius:50%;box-shadow:inset 0 0 0 2px var(--line);flex:none}
+.opt.on .rad{box-shadow:inset 0 0 0 7px var(--f9)}
+.lg{width:40px;height:40px;border-radius:10px;display:grid;place-items:center;flex:none}
+.og{display:grid;gap:10px}
+/* pedidos */
+.ord{padding:16px}
+.ord .h{display:flex;gap:12px;align-items:center}
+.ord .h .sw{width:52px;height:52px;border-radius:12px}
+.ord b{font-weight:600}.ord small{display:block;font-size:12.5px;color:var(--mut)}
+.tl{list-style:none;margin:16px 0 4px;position:relative}
+.tl li{position:relative;padding:0 0 16px 30px;font-size:14px}
+.tl li::before{content:"";position:absolute;left:7px;top:18px;bottom:-2px;width:2px;background:var(--line)}
+.tl li:last-child::before{display:none}
+.tl li i{position:absolute;left:0;top:2px;width:16px;height:16px;border-radius:50%;background:var(--line)}
+.tl li.ok i{background:var(--m5)}.tl li.now i{background:var(--f9);box-shadow:0 0 0 5px var(--m1)}
+.tl li.ok::before{background:var(--m5)}
+.tl li small{display:block;color:var(--mut);font-size:12.5px}
+.tl li.todo{color:var(--mut)}
+.links{display:flex;gap:8px;margin-top:6px}
+.links .btn{height:44px;font-size:14px}
+.past{display:flex;align-items:center;gap:12px;padding:12px}
+.past .sw{width:44px;height:44px;border-radius:10px}.past .c{flex:1}.past b{font-weight:600;font-size:14.5px}.past small{display:block;font-size:12.5px;color:var(--mut)}
+.past .ok{font-size:12px;font-weight:600;color:var(--f7)}
+/* ayuda */
+.why{display:grid;gap:8px}
+.why button{display:flex;align-items:center;gap:12px;width:100%;text-align:left;padding:15px 14px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);font-size:14.5px;font-weight:500}
+.why button span:first-child{flex:1}.why .rad{width:22px;height:22px;flex:none}
+.why button.on{box-shadow:inset 0 0 0 2px var(--f9)}
+.ta{margin-top:14px;padding:14px;border-radius:14px;background:var(--card);box-shadow:inset 0 0 0 1.5px var(--line);min-height:96px;font-size:14.5px;color:var(--mut)}
+.att{display:flex;gap:8px;margin-top:10px}
+.att span{width:64px;height:64px;border-radius:12px;display:grid;place-items:center;box-shadow:inset 0 0 0 1.5px dashed var(--line);border:1.5px dashed #CFC6B5;color:var(--mut);font-size:12px}
+.done{flex:1;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;padding:0 34px}
+.done .ok{width:84px;height:84px;border-radius:50%;background:var(--m1);display:grid;place-items:center;margin-bottom:22px;animation:pop .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes pop{from{transform:scale(.5);opacity:0}}
+.done p{color:var(--mut);margin-top:8px}
+.case{margin-top:18px;font-size:13px;color:var(--mut);background:var(--card);padding:10px 14px;border-radius:12px}
+/* textures */
+.t-wood{background:repeating-linear-gradient(92deg,#B88A58 0 6px,#A87A4A 6px 9px,#C39565 9px 16px,#AE7F4F 16px 19px)}
+.t-pallet{background:linear-gradient(#0000 46%,#8A6A43 46% 54%,#0000 54%),repeating-linear-gradient(90deg,#D3B485 0 22px,#C4A274 22px 24px)}
+.t-metal{background:linear-gradient(135deg,#9AA3A6,#D5DADB 40%,#8B9497 60%,#C3C9CB)}
+.t-glass{background:linear-gradient(135deg,#BFD8D2 0%,#E8F2EF 40%,#A9C9C1 41%,#D6E8E3 100%)}
+.t-textile{background:repeating-linear-gradient(45deg,#C98F6B 0 4px,#B97E5B 4px 8px),#C98F6B}
+.t-plastic{background:radial-gradient(circle at 30% 30%,#6FA0C9 0 18%,#0000 19%),radial-gradient(circle at 70% 60%,#E2B04A 0 16%,#0000 17%),radial-gradient(circle at 45% 80%,#7FB07A 0 14%,#0000 15%),#E9E3D6}
+.t-work{background:linear-gradient(160deg,#2D5A3F,#183A2A)}
+</style></head><body>
+<div class="app">
+<div class="sb" id="sb"><span>9:41</span><i><svg width="18" height="11" viewBox="0 0 18 11" fill="currentColor"><rect x="0" y="7" width="3" height="4" rx="1"/><rect x="5" y="5" width="3" height="6" rx="1"/><rect x="10" y="2.5" width="3" height="8.5" rx="1"/><rect x="15" y="0" width="3" height="11" rx="1"/></svg><svg width="16" height="11" viewBox="0 0 16 11" fill="currentColor"><path d="M8 2.2c2.3 0 4.4.9 6 2.4l1.2-1.3A10.5 10.5 0 0 0 8 .4 10.5 10.5 0 0 0 .8 3.3L2 4.6a8.6 8.6 0 0 1 6-2.4Zm0 3.6c1.3 0 2.5.5 3.4 1.3l1.2-1.3A6.7 6.7 0 0 0 8 4a6.7 6.7 0 0 0-4.6 1.8l1.2 1.3c.9-.8 2.1-1.3 3.4-1.3Zm0 3.4a1.4 1.4 0 1 0 0 2.8 1.4 1.4 0 0 0 0-2.8Z"/></svg><svg width="26" height="12" viewBox="0 0 26 12" fill="none"><rect x=".5" y=".5" width="22" height="11" rx="3.5" stroke="currentColor" opacity=".4"/><rect x="2" y="2" width="17" height="8" rx="2" fill="currentColor"/><rect x="24" y="4" width="1.6" height="4" rx=".8" fill="currentColor" opacity=".4"/></svg></i></div>
+
+<!-- WELCOME -->
+<section class="scr" id="inicio" data-sb="light">
+  <div style="padding:58px 26px 0" class="logo"><svg width="30" height="30" viewBox="0 0 30 30"><rect width="30" height="30" rx="9" fill="#F5F1EA"/><path d="M9 21V9.5a2 2 0 0 1 2-2h0a2 2 0 0 1 2 2V15h6a2 2 0 0 1 2 2v4" fill="none" stroke="#183A2A" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/><circle cx="21" cy="9" r="2.6" fill="#8FB86E"/></svg>ecomueble</div>
+  <div class="wl-art"><svg viewBox="0 0 430 380" fill="none">
+    <circle cx="215" cy="190" r="150" stroke="#2D5A3F" stroke-width="1.5"/><circle cx="215" cy="190" r="104" stroke="#2D5A3F" stroke-width="1.5"/>
+    <g transform="translate(140 110)"><rect x="0" y="60" width="150" height="16" rx="5" fill="#C39565"/><rect x="8" y="76" width="10" height="70" rx="3" fill="#A87A4A"/><rect x="132" y="76" width="10" height="70" rx="3" fill="#A87A4A"/><rect x="0" y="0" width="16" height="76" rx="5" fill="#B88A58"/><rect x="22" y="12" width="128" height="8" rx="3" fill="#D3B485" opacity=".7"/><rect x="22" y="30" width="128" height="8" rx="3" fill="#D3B485" opacity=".5"/></g>
+    <g fill="#8FB86E"><path d="M318 96c18-4 30 6 32 22-18 4-30-6-32-22Z"/><path d="M96 262c-2-16 8-28 24-30 2 16-8 28-24 30Z" fill="#5E8B5A"/></g>
+    <g font-family="DM, sans-serif" font-size="12.5" font-weight="600"><rect x="276" y="200" width="104" height="32" rx="16" fill="#F5F1EA"/><text x="328" y="221" text-anchor="middle" fill="#183A2A">Pallets · 1,2 km</text><rect x="52" y="120" width="112" height="32" rx="16" fill="#2D5A3F"/><text x="108" y="141" text-anchor="middle" fill="#E6EEE1">Roble recuperado</text></g>
+  </svg></div>
+  <div class="wl-txt"><h2>Materiales con historia para <em>muebles nuevos.</em></h2><p>Encontrá proveedores de insumos recuperados cerca tuyo, compará precios y comprá en un solo lugar.</p></div>
+  <div class="foot"><button class="btn" data-go="pref">Crear cuenta</button><button class="btn sec" data-go="explorar">Ya tengo cuenta</button></div>
+</section>
+
+<!-- PREFERENCES -->
+<section class="scr" id="pref">
+  <div class="top"><button class="back" data-go="inicio" aria-label="Volver"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h1>Tus preferencias</h1></div>
+  <div class="prog"><i class="on"></i><i class="on"></i><i></i></div>
+  <div class="body">
+    <div style="margin-top:20px"><div class="ttl">¿Con qué materiales trabajás?</div><div class="sub">Elegí todos los que quieras. Vas a ver primero a los proveedores que los tienen.</div></div>
+    <div class="mats" style="margin-top:18px">
+      <button class="mat on"><span class="sw t-wood"></span><b>Madera recuperada</b><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#183A2A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span></button>
+      <button class="mat on"><span class="sw t-pallet"></span><b>Pallets</b><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#183A2A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span></button>
+      <button class="mat"><span class="sw t-metal"></span><b>Metal y herrajes</b><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#183A2A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span></button>
+      <button class="mat"><span class="sw t-glass"></span><b>Vidrio</b><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#183A2A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span></button>
+      <button class="mat on"><span class="sw t-textile"></span><b>Telas y tapizados</b><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#183A2A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span></button>
+      <button class="mat"><span class="sw t-plastic"></span><b>Plástico reciclado</b><span class="ck"><svg width="12" height="12" viewBox="0 0 24 24" fill="none" stroke="#183A2A" stroke-width="3.5" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span></button>
+    </div>
+    <div class="lab">Presupuesto por compra</div>
+    <div class="seg"><button>$</button><button class="on">$$</button><button>$$$</button></div>
+    <div class="lab">Distancia máxima</div>
+    <div class="rng card" style="padding:14px 16px"><div style="display:flex;justify-content:space-between;font-size:14.5px"><span>Hasta</span><b>10 km</b></div><div class="tr"><span class="fl"></span><span class="kn"></span></div><div class="lb"><span>1 km</span><span>25 km</span></div></div>
+    <div class="lab">¿Cómo preferís recibirlo?</div>
+    <div class="wraps"><button class="chip on">Envío a domicilio</button><button class="chip on">Retiro en el lugar</button></div>
+  </div>
+  <div class="foot"><button class="btn" data-go="explorar">Ver 24 proveedores <svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+</section>
+
+<!-- EXPLORE -->
+<section class="scr" id="explorar">
+  <div class="hdr"><div><div class="hi">Hola, Juana</div><div class="hn">¿Qué necesitás hoy?</div></div><div class="avme">J</div></div>
+  <div style="display:flex;gap:10px;padding:8px 20px 0"><div class="srch" style="flex:1"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="11" cy="11" r="7"/><path d="m20 20-3.5-3.5"/></svg><span>Buscar material o proveedor</span></div><button class="fbtn" data-go="pref" aria-label="Filtros"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round"><path d="M4 7h10M18 7h2M4 17h4M12 17h8"/><circle cx="16" cy="7" r="2"/><circle cx="10" cy="17" r="2"/></svg></button></div>
+  <div class="hs"><button class="chip on">Todos</button><button class="chip">Madera</button><button class="chip">Pallets</button><button class="chip">Telas</button><button class="chip">Metal</button><button class="chip">Vidrio</button></div>
+  <div class="body" style="padding:0">
+    <div class="map"><svg viewBox="0 0 350 250" preserveAspectRatio="xMidYMid slice"><rect width="350" height="250" fill="#E9E4D8"/><path d="M0 70h350M0 150h350M0 215h350M60 0v250M150 0v250M245 0v250M310 0v250" stroke="#F7F3EC" stroke-width="10"/><path d="M-10 250 360 20" stroke="#F7F3EC" stroke-width="16"/><rect x="170" y="160" width="62" height="45" rx="6" fill="#D7E3CC"/><path d="M0 110c60 10 90-20 150-10" stroke="#C9DBE6" stroke-width="12" fill="none" opacity=".0"/></svg>
+      <span class="me" style="left:46%;top:56%"></span>
+      <button class="pin on" style="left:30%;top:40%" data-go="proveedor"><b>Taller Raíz · 1,2 km</b><i style="background:#183A2A"></i></button>
+      <button class="pin" style="left:72%;top:30%" data-go="proveedor"><b>Palletera Sur</b><i style="background:#fff"></i></button>
+      <button class="pin" style="left:66%;top:78%" data-go="proveedor"><b>Retazos BA</b><i style="background:#fff"></i></button>
+      <button class="pin" style="left:18%;top:86%" data-go="proveedor"><b>Hierros Once</b><i style="background:#fff"></i></button>
+    </div>
+    <div style="padding:16px 20px 0;display:flex;justify-content:space-between;align-items:baseline"><b style="font-size:17px;letter-spacing:-.01em">Cerca tuyo</b><span style="font-size:13px;color:var(--mut)">24 proveedores</span></div>
+    <div class="list" style="padding:0 20px 20px">
+      <button class="card prov" data-go="proveedor"><span class="av t-wood"></span><span class="c"><span class="n"><b>Taller Raíz</b><span class="d">1,2 km</span></span><span class="rt"><span class="stars">★</span><strong>4,9</strong> · 128 reseñas</span><span class="tags"><span class="tag">Roble</span><span class="tag">Pino</span><span class="tag">Pallets</span></span></span></button>
+      <button class="card prov" data-go="proveedor"><span class="av t-pallet"></span><span class="c"><span class="n"><b>Palletera Sur</b><span class="d">3,4 km</span></span><span class="rt"><span class="stars">★</span><strong>4,7</strong> · 86 reseñas</span><span class="tags"><span class="tag">Pallets</span><span class="tag">Cajones</span></span></span></button>
+      <button class="card prov" data-go="proveedor"><span class="av t-textile"></span><span class="c"><span class="n"><b>Retazos BA</b><span class="d">5,1 km</span></span><span class="rt"><span class="stars">★</span><strong>4,8</strong> · 64 reseñas</span><span class="tags"><span class="tag">Lino</span><span class="tag">Cuero</span><span class="tag">Gamuza</span></span></span></button>
+    </div>
+  </div>
+  <nav class="nav"><button class="on" data-go="explorar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>Explorar</button><button data-go="pedidos"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg>Pedidos</button><button data-go="chat"><span class="dot"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg></span>Mensajes</button><button><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button></nav>
+</section>
+
+<!-- PROVIDER -->
+<section class="scr" id="proveedor" data-sb="light">
+  <div class="body" style="padding:0">
+    <div class="cover t-wood"><span class="ov"></span><button class="back bk" data-go="explorar" aria-label="Volver"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><button class="back fv" aria-label="Guardar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round"><path d="M12 20s-7-4.4-7-10a4 4 0 0 1 7-2.6A4 4 0 0 1 19 10c0 5.6-7 10-7 10Z"/></svg></button></div>
+    <div class="card pcard"><h2>Taller Raíz</h2><div class="ver"><svg width="14" height="14" viewBox="0 0 24 24" fill="#2D5A3F"><path d="M12 2 14.6 4.3 18 4l.7 3.4 3 1.8-1.5 3.1 1.5 3.1-3 1.8L18 20.6l-3.4-.3L12 22.6l-2.6-2.3-3.4.3-.7-3.4-3-1.8 1.5-3.1-1.5-3.1 3-1.8L6 4l3.4.3L12 2Z"/><path d="m8 12 3 3 5-6" stroke="#fff" stroke-width="2" fill="none"/></svg>Proveedor verificado · Villa Crespo</div>
+      <p style="font-size:14px;color:#333C35;margin-top:10px">Recuperamos madera de demoliciones y obras de la ciudad. La limpiamos, la secamos y la vendemos lista para trabajar.</p>
+      <div class="kpis"><div><b>4,9 <span class="stars">★</span></b><span>128 reseñas</span></div><div><b>1,2 km</b><span>de distancia</span></div><div><b>24 h</b><span>respuesta</span></div></div></div>
+    <div style="padding:0 16px">
+      <div class="lab">Disponible ahora</div>
+      <div class="stock">
+        <div class="card st"><span class="sw t-wood"></span><span class="c"><b>Tablas de roble</b><small>Demolición · 2 a 3 m</small></span><span class="p">$8.400<small>/m²</small></span></div>
+        <div class="card st"><span class="sw t-pallet"></span><span class="c"><b>Pallets de pino</b><small>Tratados · 1,2 × 1 m</small></span><span class="p">$3.900<small>/u</small></span></div>
+        <div class="card st"><span class="sw t-metal"></span><span class="c"><b>Patas de hierro</b><small>Set × 4 · 72 cm</small></span><span class="p">$21.000<small>/set</small></span></div>
+      </div>
+      <div class="lab">Lo que dicen</div>
+      <div class="card rev"><div class="h"><b>Martín · Muebles Lote</b><span class="stars">★★★★★</span></div><p>“La madera llegó limpia y medida como pedí. Ya les compré tres veces.”</p></div>
+    </div>
+    <div style="height:110px"></div>
+  </div>
+  <div class="foot" style="position:absolute;left:0;right:0;bottom:0"><div class="duo"><button class="btn sec" data-go="chat" aria-label="Mensaje"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg></button><button class="btn" data-go="chat">Pedir cotización</button></div></div>
+</section>
+
+<!-- CHAT -->
+<section class="scr" id="chat">
+  <div class="chead"><button class="back" data-go="proveedor" aria-label="Volver" style="box-shadow:none;background:var(--bg)"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><span class="av t-wood"></span><span style="flex:1"><b>Taller Raíz</b><small>● En línea</small></span></div>
+  <div class="msgs">
+    <span class="day">Hoy</span>
+    <div class="m out">Hola! Necesito tablas de roble para una mesa de 1,80 × 0,90 m. ¿Tienen?<time>10:12</time></div>
+    <div class="m in">¡Hola Juana! Sí, tenemos de demolición, ya cepilladas. Te armo la cotización con envío.<time>10:15</time></div>
+    <div class="quote"><div class="qh"><span>Cotización #2041</span><span>Vence en 48 h</span></div>
+      <ul><li><span>Tablas de roble · 2,4 m²</span><span>$20.160</span></li><li><span>Cepillado y corte a medida</span><span>$6.500</span></li><li><span>Envío a Palermo</span><span>$4.800</span></li></ul>
+      <div class="tot"><span>Total</span><span>$31.460</span></div>
+      <button class="btn" data-go="pago">Aceptar y pagar</button></div>
+    <div class="m out">¡Perfecto, gracias!<time>10:18</time></div>
+  </div>
+  <div class="comp"><span>Escribí un mensaje…</span><button class="send" aria-label="Enviar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M5 12h14M13 6l6 6-6 6"/></svg></button></div>
+</section>
+
+<!-- PAY -->
+<section class="scr" id="pago">
+  <div class="top"><button class="back" data-go="chat" aria-label="Volver"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h1>Pago</h1></div>
+  <div class="steps"><span class="ok"><em>✓</em> Entrega</span><hr><b><em>2</em> Pago</b><hr><span><em>3</em> Listo</span></div>
+  <div class="body">
+    <div class="card sum" style="margin-top:18px"><div style="display:flex;gap:12px;align-items:center;margin-bottom:10px"><span class="av t-wood" style="width:44px;height:44px;border-radius:10px"></span><span><b style="font-weight:600">Taller Raíz</b><small style="display:block;color:var(--mut);font-size:12.5px">Cotización #2041 · Llega el jueves</small></span></div>
+      <div class="r"><span>Productos</span><span>$26.660</span></div><div class="r"><span>Envío a Palermo</span><span>$4.800</span></div><div class="r t"><span>Total</span><span>$31.460</span></div></div>
+    <div class="lab">Medio de pago</div>
+    <div class="og">
+      <button class="opt on"><span class="lg" style="background:#E8F0FB"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2F6FCF" stroke-width="2"><rect x="2.5" y="5" width="19" height="14" rx="3"/><path d="M2.5 10h19"/></svg></span><span class="c"><b>Visa terminada en 4417</b><small>Hasta 3 cuotas sin interés</small></span><span class="rad"></span></button>
+      <button class="opt"><span class="lg" style="background:#E6F5FC"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#0A9BD7" stroke-width="2" stroke-linecap="round"><path d="M4 12c3-4 5-4 8 0s5 4 8 0"/></svg></span><span class="c"><b>Mercado Pago</b><small>Dinero en cuenta o tarjetas guardadas</small></span><span class="rad"></span></button>
+      <button class="opt"><span class="lg" style="background:var(--m1)"><svg width="22" height="22" viewBox="0 0 24 24" fill="none" stroke="#2D5A3F" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 10 12 4l9 6M5 10v8M19 10v8M9 10v8M15 10v8M3 20h18"/></svg></span><span class="c"><b>Transferencia</b><small>El proveedor confirma al recibirla</small></span><span class="rad"></span></button>
+    </div>
+    <p style="display:flex;gap:8px;align-items:center;font-size:12.5px;color:var(--mut);margin-top:16px"><svg width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><rect x="4" y="10" width="16" height="11" rx="2"/><path d="M8 10V7a4 4 0 0 1 8 0v3"/></svg>Retenemos el pago hasta que confirmes que recibiste el pedido.</p>
+  </div>
+  <div class="foot"><button class="btn" data-go="pedidos">Pagar $31.460</button></div>
+</section>
+
+<!-- ORDERS -->
+<section class="scr" id="pedidos">
+  <div class="hdr" style="padding-bottom:12px"><div><div class="hn">Mis pedidos</div></div></div>
+  <div class="body">
+    <div class="card ord"><div class="h"><span class="sw t-wood"></span><span style="flex:1"><b>Tablas de roble · 2,4 m²</b><small>Taller Raíz · #2041</small></span><span class="tag" style="background:#FBEFD9;color:#8A5A12">En camino</span></div>
+      <ul class="tl"><li class="ok"><i></i>Pago confirmado<small>Lun 15 · 10:20</small></li><li class="ok"><i></i>Preparado y cortado a medida<small>Mar 16 · 17:05</small></li><li class="now"><i></i><b style="font-weight:600">En camino a Palermo</b><small>Llega hoy entre 14 y 18 h</small></li><li class="todo"><i></i>Entregado</li></ul>
+      <div class="links"><button class="btn sec" data-go="chat">Mensaje</button><button class="btn sec" data-go="ayuda">Tengo un problema</button></div></div>
+    <div class="lab">Anteriores</div>
+    <div style="display:grid;gap:10px">
+      <div class="card past"><span class="sw t-textile"></span><span class="c"><b>Lino crudo · 6 m</b><small>Retazos BA · 2 de junio</small></span><span class="ok">Entregado</span></div>
+      <div class="card past"><span class="sw t-pallet"></span><span class="c"><b>Pallets de pino · 8 u</b><small>Palletera Sur · 18 de mayo</small></span><span class="ok">Entregado</span></div>
+      <div class="card past"><span class="sw t-metal"></span><span class="c"><b>Patas de hierro · 2 sets</b><small>Hierros Once · 30 de abril</small></span><span class="ok">Entregado</span></div>
+    </div>
+  </div>
+  <nav class="nav"><button data-go="explorar"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><circle cx="12" cy="12" r="9"/><path d="m15.5 8.5-2 5-5 2 2-5 5-2Z"/></svg>Explorar</button><button class="on" data-go="pedidos"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M3 7.5 12 3l9 4.5v9L12 21l-9-4.5v-9Z"/><path d="m3 7.5 9 4.5 9-4.5M12 12v9"/></svg>Pedidos</button><button data-go="chat"><span class="dot"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="M21 12a8 8 0 0 1-11.6 7.1L4 20l1-4.6A8 8 0 1 1 21 12Z"/></svg></span>Mensajes</button><button><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round"><circle cx="12" cy="8" r="4"/><path d="M4 21c1.5-4 4.5-6 8-6s6.5 2 8 6"/></svg>Perfil</button></nav>
+</section>
+
+<!-- HELP -->
+<section class="scr" id="ayuda">
+  <div class="top"><button class="back" data-go="pedidos" aria-label="Volver"><svg class="ic" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2" stroke-linecap="round" stroke-linejoin="round"><path d="m15 18-6-6 6-6"/></svg></button><h1>Ayuda con tu pedido</h1></div>
+  <div class="body">
+    <div style="margin-top:12px"><div class="ttl" style="font-size:23px">¿Qué pasó con tu pedido?</div><div class="sub">Elegí una opción. Tu pago sigue protegido mientras lo resolvemos.</div></div>
+    <div class="why" style="margin-top:18px">
+      <button class="on"><span>Llegó dañado o en mal estado</span><span class="rad" style="box-shadow:inset 0 0 0 7px var(--f9)"></span></button>
+      <button><span>Faltan unidades o metros</span><span class="rad"></span></button>
+      <button><span>No coincide con lo que pedí</span><span class="rad"></span></button>
+      <button><span>No llegó</span><span class="rad"></span></button>
+      <button><span>Quiero devolverlo</span><span class="rad"></span></button>
+    </div>
+    <div class="lab">Contanos un poco más</div>
+    <div class="ta">Dos tablas llegaron con una rajadura en el borde…</div>
+    <div class="att"><span style="background:linear-gradient(135deg,#B88A58,#8A6A43);border:0"></span><span>+ Foto</span></div>
+  </div>
+  <div class="foot"><button class="btn" data-go="ayuda-ok">Enviar al proveedor</button></div>
+</section>
+
+<section class="scr" id="ayuda-ok">
+  <div class="done"><span class="ok"><svg width="38" height="38" viewBox="0 0 24 24" fill="none" stroke="#2D5A3F" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"><path d="m5 12 5 5L20 7"/></svg></span><div class="ttl" style="font-size:24px">Le avisamos a Taller Raíz</div><p>Te va a responder en menos de 24 horas. Si no se resuelve, intervenimos nosotros.</p><div class="case">Caso #8812 · Pago protegido</div></div>
+  <div class="foot"><button class="btn" data-go="pedidos">Volver a mis pedidos</button></div>
+</section>
+</div>
+<script>
+const show = id => { const s = document.getElementById(id) || document.getElementById('inicio'); document.querySelectorAll('.scr').forEach(x => x.classList.toggle('on', x === s)); document.getElementById('sb').classList.toggle('light', s.dataset.sb === 'light'); const b = s.querySelector('.body'); if (b) b.scrollTop = 0; if (location.hash.slice(1) !== s.id) history.replaceState(null, '', '#' + s.id); try { parent.postMessage({em: s.id}, '*'); } catch (e) {} };
+document.addEventListener('click', e => { const g = e.target.closest('[data-go]'); if (g) { show(g.dataset.go); return; }
+  const m = e.target.closest('.mat'); if (m) m.classList.toggle('on');
+  const c = e.target.closest('.chip'); if (c) { const p = c.parentElement; if (p.classList.contains('hs')) p.querySelectorAll('.chip').forEach(x => x.classList.toggle('on', x === c)); else c.classList.toggle('on'); }
+  const sg = e.target.closest('.seg button'); if (sg) sg.parentElement.querySelectorAll('button').forEach(x => x.classList.toggle('on', x === sg));
+  const o = e.target.closest('.opt'); if (o) o.parentElement.querySelectorAll('.opt').forEach(x => x.classList.toggle('on', x === o));
+  const w = e.target.closest('.why button'); if (w) w.parentElement.querySelectorAll('button').forEach(x => { x.classList.toggle('on', x === w); x.querySelector('.rad').style.boxShadow = x === w ? 'inset 0 0 0 7px var(--f9)' : ''; });
+});
+addEventListener('hashchange', () => show(location.hash.slice(1)));
+show(location.hash.slice(1) || 'inicio');
+</script>
+</body></html>
