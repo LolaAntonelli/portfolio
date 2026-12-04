@@ -72,7 +72,7 @@ img,svg{max-width:100%}
 .name{position:absolute;left:0;right:0;top:calc(40% + 34px);text-align:center;padding:0 16px;isolation:isolate}
 .name::before{content:"";position:absolute;z-index:-1;left:50%;top:50%;width:min(900px,100%);height:130%;transform:translate(-50%,-50%);background:radial-gradient(closest-side,rgba(11,10,16,.95) 55%,rgba(11,10,16,0))}
 .name small{display:block;font-size:clamp(12px,1.1vw,15px);color:var(--star);margin-bottom:14px;font-weight:500;text-transform:uppercase;letter-spacing:.24em}
-.name h1{font-size:clamp(52px,10vw,146px);font-weight:500;line-height:.92;letter-spacing:-.005em;margin:0}.name h1 .hname{display:block;margin:0 auto;height:clamp(60px,10vw,150px);width:auto;aspect-ratio:2137/408;max-width:92vw;color:currentColor;clip-path:inset(-10% 100% -10% 0);transition:clip-path 1.8s cubic-bezier(.55,.1,.25,1) .15s}.go .name h1 .hname{clip-path:inset(-10% 0 -10% 0)}@media(prefers-reduced-motion:reduce){.name h1 .hname{transition:none;clip-path:none}}
+.name h1{font-size:clamp(52px,10vw,146px);font-weight:500;line-height:.92;letter-spacing:-.005em;margin:0}.name h1 .hn{display:inline-block;opacity:0;transform:translateY(.12em);filter:blur(8px);transition:opacity 1.2s ease .2s,transform 1.2s cubic-bezier(.2,.8,.2,1) .2s,filter 1.2s ease .2s}.go .name h1 .hn{opacity:1;transform:none;filter:none}@media(prefers-reduced-motion:reduce){.name h1 .hn{transition:none;opacity:1;transform:none;filter:none}}
 .mask{display:inline-block;overflow:hidden;vertical-align:top;padding-bottom:.16em;margin-bottom:-.16em}
 .mask>span{display:inline-block;transform:translateY(105%);transition:transform 1.1s cubic-bezier(.2,.8,.2,1)}
 .go .mask>span,.in .mask>span{transform:none}
@@ -1072,7 +1072,7 @@ body{font-size:16px}
       <p class="wishmsg" id="wishmsg" data-k="wish">Surprise me ✦</p>
       <div class="name">
         <small data-k="kicker">Welcome to the universe of</small>
-        <h1><span class="sr">Lola Antonelli</span><svg class="hname" viewBox="0 0 2137 408" aria-hidden="true"><use href="#handn"/></svg></h1>
+        <h1><span class="hn">Lola Antonelli</span></h1>
       </div>
       <a class="node n1" href="#work" data-k="cWork">Constellations</a>
       <a class="node n2 l" href="#about" data-k="cAbout">Origin</a>
